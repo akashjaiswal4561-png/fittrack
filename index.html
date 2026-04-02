@@ -1,0 +1,282 @@
+index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitTrack Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --primary: #6C63FF;
+  --blue: #4facfe;
+  --sky: #00c6ff;
+  --bg: #f5f7fa;
+  --text: #333;
+  --card: rgba(255,255,255,0.2);
+}
+
+body.dark {
+  --bg: #1e1e2f;
+  --text: #fff;
+  --card: rgba(44,44,62,0.6);
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #4facfe, #6C63FF, #00c6ff);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.container {
+  backdrop-filter: blur(12px);
+  background: var(--card);
+  padding:20px;
+  border-radius:20px;
+  width:95%;
+  max-width:420px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h2 {
+  text-align:center;
+  margin-bottom:15px;
+  color:var(--text);
+}
+
+.nav {
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:15px;
+}
+
+.nav button {
+  width:32%;
+  padding:8px;
+  border:none;
+  border-radius:10px;
+  background:#ddd;
+  cursor:pointer;
+}
+
+.nav button.active {
+  background: var(--primary);
+  color:white;
+}
+
+.input-group {
+  margin-bottom:12px;
+}
+
+label {
+  color:var(--text);
+  font-size:14px;
+}
+
+input, select {
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  margin-top:5px;
+}
+
+button.main-btn {
+  width:100%;
+  padding:12px;
+  background: linear-gradient(135deg,#6C63FF,#00c6ff);
+  border:none;
+  border-radius:12px;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  box-shadow:0 0 15px rgba(0,198,255,0.6);
+}
+
+.result {
+  margin-top:15px;
+  padding:12px;
+  border-radius:12px;
+  background:rgba(255,255,255,0.2);
+  display:none;
+  animation:fadeIn 0.5s ease;
+}
+
+.progress {
+  display:flex;
+  height:10px;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+.progress div {
+  flex:1;
+}
+
+.under {background:blue;}
+.normal {background:green;}
+.over {background:orange;}
+.obese {background:red;}
+
+.dark-toggle {
+  position:absolute;
+  top:15px;
+  right:15px;
+  color:white;
+  cursor:pointer;
+}
+
+.page { display:none; }
+.page.active { display:block; }
+
+@keyframes fadeIn {
+  from {opacity:0; transform:translateY(10px);}
+  to {opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="dark-toggle" onclick="toggleDark()">🌙</div>
+
+<div class="container">
+
+<div class="nav">
+  <button onclick="showPage('home')" class="active">Home</button>
+  <button onclick="showPage('info')">Info</button>
+  <button onclick="showPage('tips')">Tips</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<h2>Healthy Calculator</h2>
+
+<div class="input-group">
+<label>🎂 Age</label>
+<input type="number" id="age">
+</div>
+
+<div class="input-group">
+<label>📏 Height (cm)</label>
+<input type="number" id="height">
+</div>
+
+<div class="input-group">
+<label>⚧ Gender</label>
+<select id="gender">
+<option>Male</option>
+<option>Female</option>
+</select>
+</div>
+
+<button class="main-btn" onclick="calculate()">Calculate</button>
+
+<div class="result" id="result">
+<p><b>Min:</b> <span id="minW"></span> kg</p>
+<p><b>Max:</b> <span id="maxW"></span> kg</p>
+<p><b>Ideal:</b> <span id="ideal"></span> kg</p>
+<p><b>BMI:</b> <span id="bmi"></span></p>
+<p><b>Status:</b> <span id="status"></span></p>
+<p id="tip"></p>
+
+<div class="progress">
+<div class="under"></div>
+<div class="normal"></div>
+<div class="over"></div>
+<div class="obese"></div>
+</div>
+
+<canvas id="chart"></canvas>
+</div>
+</div>
+
+<!-- INFO PAGE -->
+<div id="info" class="page">
+<h2>BMI Info</h2>
+<p>Underweight: BMI < 18.5</p>
+<p>Normal: 18.5 - 24.9</p>
+<p>Overweight: 25 - 29.9</p>
+<p>Obese: 30+</p>
+</div>
+
+<!-- TIPS PAGE -->
+<div id="tips" class="page">
+<h2>Health Tips</h2>
+<p>🥗 Eat balanced diet</p>
+<p>💧 Drink 3-4L water</p>
+<p>🏃 Exercise daily</p>
+<p>😴 Sleep 7-8 hours</p>
+</div>
+
+</div>
+
+<script>
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  event.target.classList.add("active");
+}
+
+function calculate() {
+  let age = document.getElementById("age").value;
+  let height = document.getElementById("height").value;
+
+  if(age===""||height===""){alert("Enter values"); return;}
+
+  let h = height/100;
+  let minW=(18.5*h*h).toFixed(1);
+  let maxW=(24.9*h*h).toFixed(1);
+  let ideal=((parseFloat(minW)+parseFloat(maxW))/2).toFixed(1);
+
+  let bmi=(ideal/(h*h)).toFixed(1);
+
+  let status="", tip="";
+  if(bmi<18.5){status="Underweight"; tip="Eat more 🍗";}
+  else if(bmi<=24.9){status="Normal"; tip="Great 💪";}
+  else if(bmi<=29.9){status="Overweight"; tip="Exercise 🏃";}
+  else{status="Obese"; tip="Consult doctor 🩺";}
+
+  document.getElementById("minW").innerText=minW;
+  document.getElementById("maxW").innerText=maxW;
+  document.getElementById("ideal").innerText=ideal;
+  document.getElementById("bmi").innerText=bmi;
+  document.getElementById("status").innerText=status;
+  document.getElementById("tip").innerText=tip;
+
+  document.getElementById("result").style.display="block";
+
+  new Chart(document.getElementById("chart"), {
+    type: 'bar',
+    data: {
+      labels: ["Min","Ideal","Max"],
+      datasets: [{
+        label: "Weight",
+        data: [minW, ideal, maxW]
+      }]
+    }
+  });
+}
+
+function toggleDark(){
+  document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
